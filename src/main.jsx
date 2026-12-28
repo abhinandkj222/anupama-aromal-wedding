@@ -18,9 +18,6 @@ import {
   Check,
   X,
   Menu,
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
   ArrowDown,
 } from 'lucide-react';
 
@@ -55,25 +52,6 @@ const images = {
   curtain: asset('curtain.webp'),
   music: asset('music/wedding.mp3'),
 };
-
-const photos = [
-  {
-    src: asset('gallery/moment-1.webp'),
-    alt: 'Anupama and Aromal smiling together',
-  },
-  {
-    src: asset('gallery/moment-2.webp'),
-    alt: 'A beautiful moment in the golden sunlight',
-  },
-  {
-    src: asset('gallery/moment-3.jpeg'),
-    alt: 'A cheerful memory together',
-  },
-  {
-    src: asset('gallery/moment-4.webp'),
-    alt: 'A wonderful day together',
-  },
-];
 
 /* =========================================
    PREMIUM RESPONSIVE STYLES
@@ -2691,211 +2669,6 @@ function WeddingScratchCard({ revealed, onReveal }) {
 }
 
 /* =========================================
-   PREMIUM PHOTO GALLERY
-========================================= */
-
-function Gallery() {
-  const [selected, setSelected] = useState(null);
-
-  const openerRef = useRef(null);
-  const closeRef = useRef(null);
-  const touchStartRef = useRef(null);
-
-  const close = useCallback(() => {
-    setSelected(null);
-
-    requestAnimationFrame(() => {
-      openerRef.current?.focus();
-    });
-  }, []);
-
-  const step = useCallback((direction) => {
-    setSelected((current) => {
-      if (current === null) return null;
-
-      return (current + direction + photos.length) % photos.length;
-    });
-  }, []);
-
-  const lightboxOpen = selected !== null;
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-
-    const oldOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = 'hidden';
-
-    closeRef.current?.focus();
-
-    const handleKey = (event) => {
-      if (event.key === 'Escape') {
-        close();
-      }
-
-      if (event.key === 'ArrowLeft') {
-        step(-1);
-      }
-
-      if (event.key === 'ArrowRight') {
-        step(1);
-      }
-
-      if (event.key === 'Tab') {
-        const controls = Array.from(
-          document.querySelectorAll('.lightbox button'),
-        );
-
-        if (!controls.length) return;
-
-        const first = controls[0];
-
-        const last = controls[controls.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
-
-    return () => {
-      document.body.style.overflow = oldOverflow;
-
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [lightboxOpen, close, step]);
-
-  return (
-    <section id="gallery" className="gallery section-pad">
-      <div className="section-heading appear">
-        <div className="eyebrow">MEMORIES TO TREASURE</div>
-
-        <Ornament />
-
-        <h2>Our Gallery</h2>
-
-        <p>A little glimpse of our journey together.</p>
-      </div>
-
-      <div className="gallery-grid premium-gallery-grid">
-        {photos.map((photo, index) => (
-          <button
-            type="button"
-            key={photo.src}
-            className={
-              `gallery-photo gallery-tile ` + `gallery-tile-${index + 1} appear`
-            }
-            aria-label={`Enlarge ${photo.alt}`}
-            onClick={(event) => {
-              openerRef.current = event.currentTarget;
-              setSelected(index);
-            }}
-          >
-            <div className="gallery-image-wrap">
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                decoding="async"
-              />
-
-              <span className="gallery-glint" aria-hidden="true" />
-            </div>
-
-            <span className="photo-expand">
-              <Maximize2 size={18} />
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {selected !== null && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Wedding photo gallery"
-          onClick={close}
-        >
-          <button
-            type="button"
-            ref={closeRef}
-            className="lightbox-close icon-button"
-            aria-label="Close photo"
-            onClick={(event) => {
-              event.stopPropagation();
-              close();
-            }}
-          >
-            <X size={24} />
-          </button>
-
-          <button
-            type="button"
-            className="lightbox-prev icon-button"
-            aria-label="Previous photo"
-            onClick={(event) => {
-              event.stopPropagation();
-              step(-1);
-            }}
-          >
-            <ChevronLeft size={26} />
-          </button>
-
-          <figure
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-            onTouchStart={(event) => {
-              touchStartRef.current = event.touches[0].clientX;
-            }}
-            onTouchEnd={(event) => {
-              if (touchStartRef.current === null) {
-                return;
-              }
-
-              const end = event.changedTouches[0].clientX;
-
-              const difference = touchStartRef.current - end;
-
-              if (Math.abs(difference) > 55) {
-                step(difference > 0 ? 1 : -1);
-              }
-
-              touchStartRef.current = null;
-            }}
-          >
-            <img src={photos[selected].src} alt={photos[selected].alt} />
-
-            <figcaption aria-live="polite">
-              {selected + 1} / {photos.length}
-            </figcaption>
-          </figure>
-
-          <button
-            type="button"
-            className="lightbox-next icon-button"
-            aria-label="Next photo"
-            onClick={(event) => {
-              event.stopPropagation();
-              step(1);
-            }}
-          >
-            <ChevronRight size={26} />
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
-
-/* =========================================
    MAIN WEDDING APPLICATION
 ========================================= */
 
@@ -3103,10 +2876,6 @@ function App() {
 
             <a href="#celebration" onClick={() => setMenu(false)}>
               Celebration
-            </a>
-
-            <a href="#gallery" onClick={() => setMenu(false)}>
-              Gallery
             </a>
 
             <a href="#rsvp" onClick={() => setMenu(false)}>
@@ -3326,12 +3095,6 @@ function App() {
               </div>
             </section>
           )}
-
-          {/* =====================================
-              GALLERY
-          ===================================== */}
-
-          <Gallery />
 
           {/* =====================================
               RSVP SECTION
