@@ -42,7 +42,7 @@ const wedding = {
   date: '2027-01-20T10:30:00+05:30',
   dateLabel: 'Wednesday, 20 January 2027',
   shortDate: '20.01.2027',
-  time: '10:30 AM – 11:30 AM',
+  time: '10:30 AM – 11:00 AM',
   venue: 'Muziris Auditorium',
 };
 
